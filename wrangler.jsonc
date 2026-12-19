@@ -5,5 +5,9 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public"
-  }
+  },
+  // 내 도메인 주소. 배포하면 Cloudflare가 DNS 기록과 HTTPS 인증서를 자동으로 만든다.
+  "routes": [
+    { "pattern": "moaboard.wisgraph.com", "custom_domain": true }
+  ]
 }

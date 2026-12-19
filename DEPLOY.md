@@ -152,25 +152,46 @@
 
 ## 6단계 · GitHub에 올리기
 
-- [ ] 바뀐 파일을 커밋하기: 비밀 키가 없는지 먼저 확인한다
-- [ ] `main` 브랜치에 push
-- [ ] GitHub 저장소 페이지에서 새 파일 구조가 보이는지 확인
+- [x] 바뀐 파일을 커밋하기: 비밀 키 검사 결과 공개 키(`sb_publishable_`)만 있음 → 커밋 `b3c24b7`
+- [x] `main` 브랜치에 push
+- [x] GitHub 저장소 페이지에서 새 파일 구조(`public/`, `supabase/migrations/`, `wrangler.jsonc` 등)와 새 README가 보이는지 확인
+- [x] 저장소 정리 방향 정하기: **지금 그대로 둔다.** 이 저장소를 완성본으로 쓴다
+  - 이미 포크해 간 19개는 예전 출발점 그대로 남는다.
+- [x] GitHub 소개 문구 바꾸기: "모아보드: 링크로 함께 쓰는 카드 보드 (HTML·CSS·JS + Supabase, Cloudflare Workers 배포)"
 
 ## 7단계 · Cloudflare Workers에 배포
 
 - [x] Wrangler 최신 버전으로 올리기 (5단계에서 함)
-- [ ] `npx wrangler deploy` → `https://moa-board.<내 계정>.workers.dev` 주소 받기
-- [ ] Aside로 배포 주소를 열어 첫 화면이 뜨는지 확인
+- [x] 주소 정하기: **`moaboard.wisgraph.com`**
+  - wisgraph.com에 이미 `moa5`가 있어서, 헷갈리지 않게 이름 전체를 쓴다.
+  - 후보 `moa`, `board`, `moaboard`, `moa-board`, `cards`, `together`는 모두 비어 있었다.
+- [x] `wrangler.jsonc`에 `routes`(custom_domain) 추가
+- [x] `wrangler deploy`로 배포 → 버전 `8ece1768`, 파일 7개
+  - Cloudflare가 `moaboard.wisgraph.com`의 DNS 기록과 HTTPS 인증서를 자동으로 만들었다.
+  - 내 도메인을 쓰면 `workers.dev` 주소는 만들어지지 않는다.
+- [x] 서버 쪽 확인: 첫 화면·로그인·대시보드·보드·`app.js`·`config.js` 모두 응답함
+  - 문서(`README.md`, `DEPLOY.md`), `wrangler.jsonc`, `supabase/`는 404로, 공개되지 않는다.
+- [x] Aside로 `https://moaboard.wisgraph.com`을 열어 확인
+  - 첫 화면이 뜬다.
+  - 로그인·가입 탭이 보인다.
+  - 로그인하지 않으면 대시보드에서 로그인으로 보낸다.
+  - 보드 화면에서 카드가 보이고 "실시간 연결됨"이 표시된다. 손님에게는 지우기 버튼이 없다.
+  - 없는 보드는 안내 문구가 나온다.
+  - 콘솔 에러는 0건이다.
+  - 이 맥은 Tailscale DNS를 쓰는데, 배포 전에 조회한 "IPv4 없음" 답이 약 40분 남아 있어서 그동안 열리지 않았다.
+  - 급할 때는 `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`로 DNS 기억을 지운다.
+- [x] 내 컴퓨터 서버(`wrangler dev`) 끄기
 - [ ] (선택) **[사용자]** GitHub push 때마다 자동 배포 연결: Cloudflare의 Worker → Settings → Builds → Connect에서 GitHub 앱 설치를 허락한다
 
 ## 8단계 · Supabase 로그인 설정
 
-- [ ] Authentication → URL Configuration에서 Site URL을 배포 주소로 바꾸기
-  - 안 바꾸면 인증 메일 링크가 `localhost`로 간다.
-- [ ] Redirect URLs에 배포 주소와 로컬 주소(`http://localhost:8787/**`) 넣기
-- [ ] 이메일 인증 방식 정하기 (켜 둠 / 끔)
-  - 켜 두면 가입 메일 링크를 눌러야 로그인된다. 기본 메일은 시간당 발송 수가 적다.
-  - 보드 주인만 가입하는 구조라 보통은 켜 둔 채로 충분하다.
+- [x] Authentication → URL Configuration에서 Site URL을 `https://moaboard.wisgraph.com`으로 바꾸기
+  - 안 바꾸면 인증 메일 링크가 내 컴퓨터 주소로 간다.
+- [x] Redirect URLs에 `https://moaboard.wisgraph.com/**` 추가
+  - 로컬 개발용 `http://localhost:8787/**`도 남겨 둔다 (5단계에서 넣음).
+- [x] 이메일 인증 방식: **켜 둔다** (Confirm email: 켜짐 확인)
+  - 보드 주인만 가입하고, 카드 붙이는 사람은 가입하지 않는다. 그래서 기본 메일로도 충분하다.
+  - 기본 메일은 Supabase 조직 멤버 이메일로만 발송된다. 다른 사람도 보드를 만들게 하려면 Custom SMTP를 연결해야 한다 (12단계 참고).
 
 ## 9단계 · 배포된 사이트 테스트
 
@@ -199,6 +220,7 @@
 - [ ] 무료 플랜은 백업 복원이 없다. 중요한 보드는 Table Editor에서 CSV로 내보내기
 - [ ] 카드는 로그인 없이 붙일 수 있어서 링크가 퍼지면 스팸이 붙을 수 있다. 필요하면 "카드 받기 닫기" 기능 추가
 - [ ] 레포에 공개 키만 있고 `service_role` 키·DB 비밀번호가 없는지 확인
+- [ ] (필요할 때) 다른 사람도 가입해서 보드를 만들게 하려면 Supabase에 Custom SMTP(Resend 등) 연결
 
 ---
 
@@ -212,3 +234,7 @@
 | 2026-12-19 | 3 | `card-images` 공개 버킷(1MB·JPEG) + 올리기·지우기·목록 규칙, 보안 점검 0건, 규칙 테스트 6/6 통과 |
 | 2026-12-19 | 4 | 웹 파일 `public/`로 이동, `wrangler.jsonc`·`.gitignore` 추가, 저장 코드 Supabase로 전환, 실시간 구독, README 갱신 |
 | 2026-12-19 | 5 | 로그인 URL 설정, Wrangler 4.176.0, 가입·보드·카드·사진·실시간·지우기·용량 제한 모두 로컬에서 확인, 테스트 보드 삭제 |
+| 2026-12-19 | 6 | 비밀 키 검사, 커밋 `b3c24b7`, `main`에 push, GitHub에서 확인 |
+| 2026-12-19 | 7 | `moaboard.wisgraph.com`으로 Workers 배포, 서버 응답 확인(문서는 비공개 404). 이 맥은 DNS 캐시 때문에 브라우저 확인 대기 |
+| 2026-12-19 | 8 | Supabase Site URL·Redirect URL을 `moaboard.wisgraph.com`으로, 이메일 인증 켜짐 확인 |
+| 2026-12-19 | 7 | 이 맥 DNS 풀린 뒤 Aside로 배포 사이트 확인 완료(콘솔 에러 0), 로컬 서버 종료 |
