@@ -38,6 +38,8 @@
     </form>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
   <script>
     const form = document.getElementById("auth-form");
@@ -74,17 +76,22 @@
       const email = form.email.value.trim();
       const password = form.password.value;
       submit.disabled = true;
+      let user;
       try {
-        mode === "signup" ? await signUp(email, password) : await signIn(email, password);
+        user = mode === "signup" ? await signUp(email, password) : await signIn(email, password);
       } catch (err) {
         submit.disabled = false;
         return showMsg(err.message, "error");
+      }
+      if (user.needsConfirm) {
+        submit.disabled = false;
+        return showMsg("가입 확인 메일을 보냈습니다. 메일함에서 링크를 누르면 로그인됩니다.", "ok");
       }
       location.href = "dashboard.html";
     });
 
     // 이미 로그인한 사람은 바로 대시보드로
-    if (currentUser()) location.replace("dashboard.html");
+    currentUser().then(user => { if (user) location.replace("dashboard.html"); });
   </script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+// Cloudflare Workers 배포 설정: public/ 폴더의 파일(HTML·CSS·JS)만 올린다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moa-board",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
